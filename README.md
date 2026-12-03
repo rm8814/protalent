@@ -1,13 +1,13 @@
-# ProTalent — Entertainment Marketplace
+# ProTalent — Entertainment Marketplace (PWA statis)
 
-Talent diinput admin, pembayaran hanya transfer bank ke rekening perusahaan, talent punya dashboard & kalender sendiri.
+**Dikelola oleh PT. SKALA ESTAT.** Talent diinput admin, pembayaran hanya transfer bank ke rekening perusahaan, talent punya dashboard & kalender sendiri.
 
 Versi **PWA HTML murni** dari ProTalent: tanpa Python/Flask, tanpa server backend. Semua logika (login, pesanan, harga & PPN, termin, kontrak, panel admin, dashboard talent, verifikasi transfer) berjalan di browser lewat `js/server.js`. Datanya tersimpan di IndexedDB perangkat masing-masing, termasuk foto dan video unggahan.
 
 ## Struktur
 
 ```
-protalent/
+protalent-pwa/
 ├── index.html              # halaman utama
 ├── manifest.webmanifest    # Web App Manifest (install ke layar utama)
 ├── sw.js                   # Service Worker (cache untuk offline)
@@ -24,7 +24,7 @@ protalent/
 
 ## Menjalankan di VS Code
 
-1. Buka folder hasil clone repo ini di VS Code (**File → Open Folder…**).
+1. Buka folder `protalent-pwa` di VS Code (**File → Open Folder…**).
 2. Pasang ekstensi **Live Server** (akan disarankan otomatis).
 3. Klik kanan `index.html` → **Open with Live Server**. Browser terbuka di `http://127.0.0.1:5500`.
 
@@ -52,9 +52,17 @@ Unggah seluruh isi folder ke hosting statis HTTPS mana pun (GitHub Pages, Netlif
 
 ## Alur utama
 
-1. **Admin** → Panel Admin → *Kelola Talent* → **Tambah Talent**: kategori, jenis talent (maks. 50 kata), bio (±500 kata), pengalaman, pendidikan, keahlian, foto profil & sampul, serta email + kata sandi login talent. Setelah disimpan, unggah galeri foto & video.
-2. **Admin** → *Rekening Perusahaan*: isi nomor rekening BCA a.n. PT. SKALA ESTAT (tampil di halaman pembayaran).
-3. **Customer** memesan → transfer ke rekening PT → unggah bukti transfer.
+1. **Admin** → Panel Admin → *Kelola Talent* → **Tambah Talent**: kategori, jenis talent (maks. 50 kata), **3 tarif per jam** (Reguler · Mini Event · Event), bio (±500 kata), pengalaman, pendidikan, keahlian, foto profil & sampul, serta email + kata sandi login talent. Setelah disimpan, unggah galeri foto & video.
+2. **Admin** → *Rekening & WhatsApp*: isi nomor rekening BCA a.n. PT. SKALA ESTAT (tampil di halaman pembayaran) dan nomor WhatsApp admin (dipakai tombol WhatsApp hijau di seluruh aplikasi).
+3. **Customer** memilih jenis acara → harga otomatis mengikuti tarifnya → transfer ke rekening PT → unggah bukti transfer.
+
+   | Tarif | Jenis acara |
+   |---|---|
+   | Reguler | Café / Bar / Resto · Ulang Tahun · Lamaran / Engagement · Acara Keluarga / Syukuran |
+   | Mini Event | Gathering · Corporate Event · Dinner / Gala Dinner · Launching / Seminar |
+   | Event | Wedding · Festival · Konser · Pensi / Acara Kampus · Acara Adat |
+
+   Daftar jenis acara dapat diubah di `js/data.js` (`RATE_TIERS`).
 4. **Admin** → *Verifikasi Pembayaran*: cocokkan dengan mutasi rekening → Verifikasi (jadwal talent terkunci) atau Tolak dengan alasan.
 5. **Talent** login → melihat pesanan terkonfirmasi dan mengatur kalender ketersediaan (blokir tanggal/jam).
 
@@ -64,4 +72,4 @@ Data demo bisa dipulihkan kapan saja dari **Akun → Data aplikasi → Reset dat
 
 - **Data per perangkat.** Karena tidak ada server, akun dan pesanan yang dibuat di satu browser tidak terlihat di browser atau HP lain. Talent yang ditambahkan admin di laptop admin tidak akan terlihat oleh customer di HP lain, dan pesanan customer tidak muncul di dashboard talent di perangkat lain. Untuk marketplace sungguhan dengan banyak pengguna, `js/server.js` perlu diganti dengan backend/database online (mis. Firebase, Supabase, atau Flask versi sebelumnya).
 - **Pembayaran** hanya transfer bank ke rekening perusahaan, diverifikasi manual oleh admin. Tidak ada QRIS, e-wallet, atau pembayaran langsung ke talent.
-- **Setelah mengubah file JS/CSS**, naikkan versi `CACHE` di `sw.js` (mis. `protalent-pwa-v3`) agar pengguna mendapat versi terbaru.
+- **Setelah mengubah file JS/CSS**, naikkan versi `CACHE` di `sw.js` (mis. `protalent-pwa-v4`) agar pengguna mendapat versi terbaru.

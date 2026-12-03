@@ -164,7 +164,10 @@ window.PT_DATA = {
   "Kata sandi lama salah": "Current password is incorrect",
   "Kata sandi baru minimal 6 karakter": "New password must be at least 6 characters",
   "Acara belum berlangsung": "The event has not taken place yet",
-  "Format bukti transfer harus JPG, PNG atau WEBP": "Transfer receipt must be JPG, PNG or WEBP"
+  "Format bukti transfer harus JPG, PNG atau WEBP": "Transfer receipt must be JPG, PNG or WEBP",
+  "Pilih jenis acara": "Please choose the event type",
+  "Tarif {t} minimal Rp 50.000": "{t} rate must be at least Rp 50,000",
+  "Nomor WhatsApp tidak valid (contoh: 081234567890)": "Invalid WhatsApp number (example: 081234567890)"
  },
  "TERMIN_FIELDS": [
   "company_name",
@@ -184,11 +187,12 @@ window.PT_DATA = {
  "PHOTO_MAX": 10485760,
  "VIDEO_MAX": 52428800,
  "COMPANY": {
-  "company_name": "PT SKALA ESTAT ASIA",
+  "company_name": "PT. SKALA ESTAT",
   "bank": "BCA",
   "account_no": "",
   "account_name": "PT. SKALA ESTAT",
-  "bank_branch": ""
+  "bank_branch": "",
+  "whatsapp": ""
  },
  "SEED_TALENTS": [
   {
@@ -202,7 +206,9 @@ window.PT_DATA = {
    "bio": "DJ RIZZ (Rizky Mahendra) adalah DJ profesional dengan pengalaman delapan tahun di skena hiburan Yogyakarta. Ia pernah tampil di berbagai club dan festival musik lokal, serta menjadi DJ resmi untuk puluhan acara kampus dan brand activation.\n\nRizky membawa controller Pioneer sendiri, menyusun playlist sesuai profil tamu, dan terbiasa berkoordinasi dengan MC serta wedding organizer agar transisi acara berjalan mulus — dari suasana elegan saat makan malam hingga lantai dansa yang penuh energi.",
    "skills": "EDM, House Music, Funky Kota, Top 40, Mixing Live, Pioneer DJ",
    "experience": "2019 – sekarang | Resident DJ | Liquid Café & Lounge, Yogyakarta | Tampil setiap Jumat dan Sabtu malam dengan set house dan top 40.\n2021 – sekarang | DJ Wedding After-party | Berbagai WO di DIY & Jawa Tengah | Lebih dari 120 after-party pernikahan.\n2018 – 2019 | DJ Brand Activation | Agensi event Jogja | Launching produk otomotif dan minuman.",
-   "education": "2016 | Kursus DJ Profesional | Jogja DJ School"
+   "education": "2016 | Kursus DJ Profesional | Jogja DJ School",
+   "rate_mini": 1500000,
+   "rate_event": 2000000
   },
   {
    "email": "mc@demo.id",
@@ -215,7 +221,9 @@ window.PT_DATA = {
    "bio": "Nadia Putri adalah MC dan presenter bilingual yang telah memandu lebih dari 250 acara. Mantan penyiar radio di Yogyakarta ini terbiasa membawakan acara formal maupun santai, menjaga rundown tetap tepat waktu, dan menghidupkan suasana tanpa berlebihan.\n\nSebelum hari acara, Nadia selalu melakukan technical meeting dengan klien untuk menyesuaikan gaya bahasa, susunan acara dan pengucapan nama tamu kehormatan.",
    "skills": "MC Bilingual, Public Speaking, Wedding Ceremony, Gala Dinner, Corporate Event",
    "experience": "2018 – sekarang | MC Profesional | Freelance | Wedding, seminar nasional, dan gala dinner perusahaan.\n2015 – 2018 | Penyiar Radio | Radio swasta Yogyakarta | Program pagi dan talkshow komunitas.",
-   "education": "2015 | S1 Ilmu Komunikasi | Universitas di Yogyakarta"
+   "education": "2015 | S1 Ilmu Komunikasi | Universitas di Yogyakarta",
+   "rate_mini": 1200000,
+   "rate_event": 1600000
   },
   {
    "email": "band@demo.id",
@@ -228,7 +236,9 @@ window.PT_DATA = {
    "bio": "Jogja Groove Band adalah band enam personel (vokal pria dan wanita, gitar, bass, keyboard, drum) yang aktif sejak 2016. Repertoar kami mencakup pop Indonesia, jazz standar, soul, hingga dangdut modern, sehingga cocok untuk tamu lintas generasi.\n\nKami menyediakan song list lengkap, latihan khusus untuk lagu request, dan dapat membawa sound system sendiri untuk venue hingga 300 tamu.",
    "skills": "Live Band, Pop Indonesia, Jazz, Soul, Dangdut Modern, Aransemen",
    "experience": "2016 – sekarang | Wedding & Corporate Band | Berbagai venue DIY | Lebih dari 200 penampilan wedding dan gathering.\n2022 – 2024 | Homeband | Hotel bintang empat, Yogyakarta | Tampil reguler setiap akhir pekan.",
-   "education": "2015 | Musik Populer | Institut seni di Yogyakarta"
+   "education": "2015 | Musik Populer | Institut seni di Yogyakarta",
+   "rate_mini": 3750000,
+   "rate_event": 5000000
   },
   {
    "email": "solo@demo.id",
@@ -241,7 +251,9 @@ window.PT_DATA = {
    "bio": "Raka Adiputra adalah solois akustik yang membawakan lagu pop, folk, dan akustik dengan aransemen gitar yang hangat. Ia terbiasa mengisi café, private dinner, dan momen lamaran yang membutuhkan suasana intim.\n\nRaka menerima request lagu sebelum acara dan membawa perangkat sound kecil sendiri untuk ruangan hingga 80 orang.",
    "skills": "Gitar Akustik, Vokal, Fingerstyle, Pop, Folk",
    "experience": "2020 – sekarang | Solois Café | Beberapa café di Prawirotaman | Tampil tiga malam per minggu.\n2021 – sekarang | Musisi Lamaran & Dinner | Freelance | Momen lamaran dan anniversary.",
-   "education": "2019 | Kelas Vokal & Gitar | Sekolah musik swasta"
+   "education": "2019 | Kelas Vokal & Gitar | Sekolah musik swasta",
+   "rate_mini": 700000,
+   "rate_event": 900000
   },
   {
    "email": "duo@demo.id",
@@ -254,7 +266,9 @@ window.PT_DATA = {
    "bio": "Duo Senja beranggotakan Sinta (vokal) dan Dimas (gitar dan backing vocal). Kami dikenal dengan harmoni vokal yang lembut dan aransemen ulang lagu-lagu pop yang cocok untuk prosesi pernikahan maupun cocktail hour.\n\nSetiap acara kami siapkan dengan setlist khusus, termasuk lagu prosesi masuk pengantin dan lagu penutup.",
    "skills": "Harmoni Vokal, Gitar Akustik, Wedding Ceremony, Cocktail Hour",
    "experience": "2019 – sekarang | Duo Akustik Wedding | Freelance | Prosesi dan resepsi di DIY dan Solo.\n2018 – 2019 | Pengisi Acara Café | Café di Kotabaru | Tampil reguler setiap pekan.",
-   "education": "2018 | Paduan Suara Mahasiswa | Universitas di Yogyakarta"
+   "education": "2018 | Paduan Suara Mahasiswa | Universitas di Yogyakarta",
+   "rate_mini": 1000000,
+   "rate_event": 1300000
   },
   {
    "email": "trio@demo.id",
@@ -267,7 +281,9 @@ window.PT_DATA = {
    "bio": "Andika Acoustic Trio adalah grup akustik asal Yogyakarta yang aktif sejak 2017. Kami telah tampil di lebih dari 300 acara pernikahan, gathering korporat, dan café di DIY dan Jawa Tengah. Formasi: vokal dan gitar, keyboard, serta cajon.\n\nKami pernah menjadi resident band di beberapa café di Prawirotaman dan mengisi wedding di hotel-hotel besar di Yogyakarta. Setlist selalu disesuaikan dengan tema acara.",
    "skills": "Akustik Pop, Jazz Ringan, Keroncong Modern, Lagu Request, Aransemen",
    "experience": "2017 – sekarang | Trio Akustik | Wedding & Corporate | Lebih dari 300 acara di DIY dan Jawa Tengah.\n2018 – 2021 | Resident Band | Café di Prawirotaman | Tampil reguler empat malam per minggu.",
-   "education": "2016 | Musik Pop | Institut seni di Yogyakarta"
+   "education": "2016 | Musik Pop | Institut seni di Yogyakarta",
+   "rate_mini": 1100000,
+   "rate_event": 1500000
   },
   {
    "email": "fajar@demo.id",
@@ -280,7 +296,9 @@ window.PT_DATA = {
    "bio": "Fajar Nugroho dikenal sebagai MC komedi yang mampu mencairkan suasana. Berpengalaman memandu gathering perusahaan, family day, dan acara ulang tahun dengan games interaktif dan doorprize.\n\nFajar menyiapkan konsep games sesuai jumlah peserta dan usia, serta berkoordinasi dengan panitia untuk pembagian hadiah.",
    "skills": "MC Komedi, Games Interaktif, Family Day, Gathering Kantor",
    "experience": "2017 – sekarang | MC & Host | Freelance | Gathering perusahaan dan family day.\n2016 – 2017 | Stand-up Comedian | Komunitas komedi Jogja | Open mic dan show komunitas.",
-   "education": ""
+   "education": "",
+   "rate_mini": 1000000,
+   "rate_event": 1300000
   },
   {
    "email": "strings@demo.id",
@@ -293,7 +311,9 @@ window.PT_DATA = {
    "bio": "Gita & The Strings adalah string quartet beranggotakan lulusan musik klasik. Kami membawakan aransemen klasik hingga lagu pop masa kini secara elegan, cocok untuk prosesi pemberkatan, cocktail hour, dan gala dinner.",
    "skills": "String Quartet, Musik Klasik, Aransemen Pop, Wedding Ceremony",
    "experience": "2018 – sekarang | String Quartet | Wedding & Gala | Prosesi pemberkatan dan gala dinner.\n2017 – 2019 | Anggota Orkestra | Orkestra kampus | Konser tahunan dan resital.",
-   "education": "2017 | S1 Musik Klasik | Institut seni di Yogyakarta"
+   "education": "2017 | S1 Musik Klasik | Institut seni di Yogyakarta",
+   "rate_mini": 1900000,
+   "rate_event": 2500000
   },
   {
    "email": "sax@demo.id",
@@ -306,7 +326,45 @@ window.PT_DATA = {
    "bio": "Saxophonist alto dan tenor dengan pengalaman tujuh tahun. Kevin sering berkolaborasi dalam format DJ + sax di club dan launching produk, serta mengisi jazz night di beberapa café dan hotel di Yogyakarta.",
    "skills": "Saxophone Alto, Saxophone Tenor, Jazz, DJ + Sax Set",
    "experience": "2019 – sekarang | Saxophonist | Freelance | Wedding entrance, jazz night, dan DJ + sax set.",
-   "education": "2018 | Kelas Saxophone | Sekolah musik swasta"
+   "education": "2018 | Kelas Saxophone | Sekolah musik swasta",
+   "rate_mini": 600000,
+   "rate_event": 800000
+  }
+ ],
+ "RATE_TIERS": [
+  {
+   "key": "reguler",
+   "label": "Reguler",
+   "desc": "Café, ulang tahun, lamaran, acara keluarga",
+   "types": [
+    "Café / Bar / Resto",
+    "Ulang Tahun",
+    "Lamaran / Engagement",
+    "Acara Keluarga / Syukuran"
+   ]
+  },
+  {
+   "key": "mini",
+   "label": "Mini Event",
+   "desc": "Gathering, corporate, dinner",
+   "types": [
+    "Gathering",
+    "Corporate Event",
+    "Dinner / Gala Dinner",
+    "Launching / Seminar"
+   ]
+  },
+  {
+   "key": "event",
+   "label": "Event",
+   "desc": "Wedding, festival, konser, dll.",
+   "types": [
+    "Wedding",
+    "Festival",
+    "Konser",
+    "Pensi / Acara Kampus",
+    "Acara Adat"
+   ]
   }
  ]
 };

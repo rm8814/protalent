@@ -42,7 +42,7 @@ const CAT_ICON = { 'DJ': 'headphones', 'MC': 'mic', 'Band': 'drum', 'Solois Akus
 const catName = c => t(c);
 const catLabel = p => catName(p.category);
 const catIcon = p => CAT_ICON[p.category] || 'star';
-const company = () => (META && META.company && META.company.company_name) || 'PT SKALA ESTAT ASIA';
+const company = () => (META && META.company && META.company.company_name) || 'PT. SKALA ESTAT';
 const STATUS = {
   menunggu_pembayaran: ['Menunggu Pembayaran', 'b-wait'], menunggu_verifikasi: ['Menunggu Verifikasi Pembayaran', 'b-paid'],
   dibayar: ['Terkonfirmasi', 'b-proc'], selesai: ['Selesai', 'b-done'], ditolak: ['Ditolak', 'b-bad'], dibatalkan: ['Dibatalkan', 'b-bad']
@@ -54,7 +54,36 @@ const TSTATUS = {
 };
 const badge = s => `<span class="badge ${(STATUS[s] || ['', 'b-muted'])[1]}">${t((STATUS[s] || [s])[0])}</span>`;
 const tbadge = s => s ? `<span class="badge ${(TSTATUS[s] || ['', 'b-muted'])[1]}">${t((TSTATUS[s] || [s])[0])}</span>` : '';
-const EVENT_TYPES = ['Wedding', 'Lamaran / Engagement', 'Corporate / Gathering', 'Ulang Tahun', 'Konser / Festival', 'Café / Bar', 'Acara Kampus / Sekolah', 'Acara Adat', 'Lainnya'];
+/* tarif bertingkat: Reguler · Mini Event · Event (jenis acara menentukan tarif) */
+const TIERS = () => (META && META.rate_tiers) || [];
+const tierOfType = ty => (TIERS().find(x => x.types.includes(ty)) || {}).key || null;
+const tierName = k => t((TIERS().find(x => x.key === k) || {}).label || k);
+const rateOf = (p, k) => (p.rates && p.rates[k]) || p.rate;
+const TIER_ICON = { reguler: 'music-2', mini: 'building-2', event: 'sparkles' };
+function rateTable(p, sel) {
+  return `<div class="rates">${TIERS().map(x => `<div class="rate-row ${sel === x.key ? 'on' : ''}" data-tier="${x.key}"><span class="rate-ico">${ic(TIER_ICON[x.key])}</span>
+    <div style="min-width:0;flex:1"><b>${t(x.label)}</b><small>${t(x.desc)}</small></div><div class="rate-val">${rp(rateOf(p, x.key))}<small>/${t('jam')}</small></div></div>`).join('')}</div>`;
+}
+/* ---------- WhatsApp admin ProTalent ---------- */
+let WA_TEXT = '';
+const waNumber = () => (META && META.company && META.company.whatsapp) || '';
+const waHref = text => waNumber() ? `https://wa.me/${waNumber()}?text=${encodeURIComponent(text || t('Halo Admin ProTalent, saya ingin bertanya.'))}` : '';
+const WA_SVG = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.65-4.95A8.5 8.5 0 1 1 7.95 19.35Z"/><path d="M9.5 8.8c.2 1.9 1.8 4.2 4.6 5.4l1.3-1.2 2 1-.4 1.6c-3.6.4-8.4-3.6-8.5-7.4l1.6-.5 1 2Z" fill="currentColor" stroke-width="1"/></svg>';
+function waButton(text, label, cls = '') {
+  const h = waHref(text);
+  return h ? `<a class="btn wa-btn ${cls}" href="${h}" target="_blank" rel="noopener">${WA_SVG} ${label || t('Chat Admin via WhatsApp')}</a>`
+    : `<button type="button" class="btn wa-btn ${cls}" onclick="toast(t('Nomor WhatsApp admin belum diatur'), true)">${WA_SVG} ${label || t('Chat Admin via WhatsApp')}</button>`;
+}
+function updateWaFab() {
+  let el = document.getElementById('wafab');
+  if (!el) { el = document.createElement('a'); el.id = 'wafab'; el.className = 'wa-fab'; el.target = '_blank'; el.rel = 'noopener'; el.innerHTML = WA_SVG + `<span></span>`; document.body.appendChild(el); }
+  const hide = ME && ME.role === 'admin';
+  el.hidden = !!hide;
+  const h = waHref(WA_TEXT);
+  el.setAttribute('aria-label', t('Chat Admin via WhatsApp')); el.title = t('Chat Admin via WhatsApp');
+  el.querySelector('span').textContent = t('Chat Admin');
+  if (h) { el.href = h; el.onclick = null; } else { el.removeAttribute('href'); el.onclick = () => toast(t('Nomor WhatsApp admin belum diatur'), true); }
+}
 const MONTHS_ID = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 const MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 let ME = null, META = null, deferredInstall = null;
@@ -174,7 +203,7 @@ function app(html, { bare = false } = {}) {
   $('#app').innerHTML = (bare ? '' : topbar()) + `<main>${html}</main>` + (bare ? '' : bottomnav());
   topbarRefresh(); drawer(); icons();
 }
-function footer() { return `<footer class="foot">${logo(false)}<span>© ${new Date().getFullYear()} <b>${esc(company())}</b> · ProTalent Entertainment Marketplace</span></footer>`; }
+function footer() { return `<footer class="foot">${logo(false)}<span>© ${new Date().getFullYear()} <b>${esc(company())}</b> · ProTalent Entertainment Marketplace · Powered by <b>Upscale</b></span></footer>`; }
 function need(role) {
   if (!ME) { toast(t('Silakan masuk terlebih dahulu'), true); go('#/login'); return false; }
   if (role && ME.role !== role) { toast(role === 'customer' ? t('Fitur ini untuk akun Customer') : t('Halaman ini bukan untuk jenis akun Anda'), true); go(home()); return false; }
@@ -186,7 +215,7 @@ function pCard(p) {
     <div class="pimg"><img src="${esc(p.photo)}" loading="lazy" alt="${esc(p.brand)}">${p.featured ? `<span class="chip-turbo">${ic('star')} ${t('UNGGULAN')}</span>` : ''}</div>
     <div class="pbody"><span class="cat">${ic(catIcon(p))} ${esc(catLabel(p))}</span><h4>${esc(p.brand)}</h4>
       <div class="meta">${stars(p.rating)} <span>${p.rating || '–'} (${p.review_count})</span></div>
-      <div class="price">${t('mulai')} <b>${rp(p.rate)}</b>/${t('jam')}</div></div></a>`;
+      <div class="price">${t('mulai')} <b>${rp(p.rate_min)}</b>/${t('jam')}</div></div></a>`;
 }
 function catGrid() {
   return `<div class="cats"><a class="catbox" href="#/marketplace"><div class="ci">${ic('layout-grid')}</div>${t('Semua Talent')}</a>
@@ -203,7 +232,7 @@ function calcPrice(sub, category) {
   return { subtotal: sub, platform_fee: fee, ppn, total: sub + fee + ppn };
 }
 function breakdown(o) {
-  return `<dl class="sum"><dt>${t('Subtotal')}</dt><dd>${rp(o.amount ?? o.subtotal)}</dd>
+  return `<dl class="sum">${o.rate_tier && o.rate_hour ? `<dt>${t('Tarif {t}', { t: tierName(o.rate_tier) })}</dt><dd>${rp(o.rate_hour)} × ${o.duration} ${t('jam')}</dd>` : ''}<dt>${t('Subtotal')}</dt><dd>${rp(o.amount ?? o.subtotal)}</dd>
     ${o.platform_fee ? `<dt>${t('Platform fee')} (${pct(META.customer_fee)})</dt><dd>${rp(o.platform_fee)}</dd>` : ''}
     <dt>PPN (${pct(META.ppn_rate)})</dt><dd>${rp(o.ppn)}</dd></dl>
     <div class="total"><span>${t('Total pembayaran')}</span><b>${rp(o.total)}</b></div>`;
@@ -385,7 +414,7 @@ async function vPartner(id) {
           <div class="li-meta"><span>${ic(catIcon(p))} ${esc(catLabel(p))}</span><span>${ic('map-pin')} ${esc(p.city || 'Yogyakarta')}</span><a href="#rekomendasi" data-jump="li-rec">${stars(p.rating)} ${p.rating || '–'} · ${t('{n} ulasan', { n: p.review_count })}</a></div>
           <div class="li-org-line">${logo(false)}<span>${t('Talent terverifikasi')} · ${esc(company())}</span></div>
           <div class="li-btns">${bookBtn('')}<button type="button" class="btn outline" data-jump="li-cal">${ic('calendar-days')} ${t('Cek Jadwal')}</button>${isMe ? `<a class="btn ghost" href="#/talent">${ic('layout-dashboard')} ${t('Dashboard Saya')}</a>` : ''}</div>
-          <div class="li-open"><div><b>${t('Tarif mulai {r}/jam', { r: rp(p.rate) })}</b><span>${t('Belum termasuk platform fee {f} & PPN {p}. Pembayaran resmi melalui transfer ke rekening {c}.', { f: pct(META.customer_fee), p: pct(META.ppn_rate), c: esc(company()) })}</span></div></div>
+          <div class="li-open"><b>${t('Tarif per jam sesuai jenis acara')}</b>${rateTable(p)}<span>${t('Belum termasuk platform fee {f} & PPN {p}. Pembayaran resmi melalui transfer ke rekening {c}.', { f: pct(META.customer_fee), p: pct(META.ppn_rate), c: esc(company()) })}</span></div>
         </div>
       </section>
       <section class="card li-sec"><h3>${t('Analitik')}</h3><div class="li-stats">
@@ -403,11 +432,12 @@ async function vPartner(id) {
       <section class="card li-sec" id="li-cal"><h3>${t('Jadwal Ketersediaan')}</h3><p class="li-sub">${t('Pilih tanggal untuk melihat jam yang sudah terisi')}</p><div id="pcal"></div></section>
     </div>
     <aside class="li-side">
-      <section class="card li-sec"><h4>${t('Pesan {b}', { b: esc(p.brand) })}</h4><div class="li-price">${rp(p.rate)}<small>/${t('jam')}</small></div>
-        ${bookBtn('block')}<p class="muted" style="font-size:12px;margin-top:10px">${ic('landmark')} ${t('Pembayaran hanya melalui transfer ke rekening {c}.', { c: esc(company()) })}</p></section>
-      ${p.similar.length ? `<section class="card li-sec"><h4>${t('Talent serupa')}</h4>${p.similar.map(s => `<a class="li-person" href="#/profil/${s.id}"><img src="${esc(s.photo)}" alt=""><div style="min-width:0"><b>${esc(s.brand)}</b><small>${esc(catLabel(s))} · ${rp(s.rate)}/${t('jam')}</small></div>${ic('chevron-right')}</a>`).join('')}</section>` : ''}
+      <section class="card li-sec"><h4>${t('Pesan {b}', { b: esc(p.brand) })}</h4><div class="li-price"><small>${t('mulai')}</small> ${rp(p.rate_min)}<small>/${t('jam')}</small></div>
+        ${bookBtn('block')}<p class="muted" style="font-size:12px;margin-top:10px">${ic('landmark')} ${t('Pembayaran hanya melalui transfer ke rekening {c}.', { c: esc(company()) })}</p>${waButton(t('Halo Admin ProTalent, saya ingin bertanya tentang talent {b} ({c}).', { b: p.brand, c: catLabel(p) }), t('Tanya Admin'), 'block outline')}</section>
+      ${p.similar.length ? `<section class="card li-sec"><h4>${t('Talent serupa')}</h4>${p.similar.map(s => `<a class="li-person" href="#/profil/${s.id}"><img src="${esc(s.photo)}" alt=""><div style="min-width:0"><b>${esc(s.brand)}</b><small>${esc(catLabel(s))} · ${t('mulai')} ${rp(s.rate_min)}/${t('jam')}</small></div>${ic('chevron-right')}</a>`).join('')}</section>` : ''}
     </aside></div>${footer()}
-    ${canBook ? `<div class="sticky-cta"><div class="in"><div><small>${t('Mulai dari')}</small><div style="font-weight:700">${rp(p.rate)}/${t('jam')}</div></div><div style="min-width:170px">${bookBtn('block')}</div></div></div>` : ''}`);
+    ${canBook ? `<div class="sticky-cta"><div class="in"><div><small>${t('Mulai dari')}</small><div style="font-weight:700">${rp(p.rate_min)}/${t('jam')}</div></div><div style="min-width:170px">${bookBtn('block')}</div></div></div>` : ''}`);
+  WA_TEXT = t('Halo Admin ProTalent, saya ingin bertanya tentang talent {b} ({c}).', { b: p.brand, c: catLabel(p) });
   bindGallery();
   $$('[data-jump]').forEach(b => b.onclick = e => { e.preventDefault(); const el = document.getElementById(b.dataset.jump); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   if ($('#lmore')) $('#lmore').onclick = e => { $('#lbio').classList.remove('clamp'); e.target.remove(); };
@@ -421,9 +451,12 @@ async function vBook(id) {
   app(`<div class="narrow">
     <div class="page-head"><div class="eyebrow">${t('Langkah {a} dari {b}', { a: 1, b: 2 })}</div><h2 style="margin-top:6px">${t('Detail Pemesanan Jasa')}</h2></div>
     <div class="card soft" style="display:flex;gap:14px;align-items:center;margin-bottom:14px"><img class="avatar sm" src="${esc(p.photo)}" alt="">
-      <div style="flex:1"><span class="cat">${ic(catIcon(p))} ${esc(catLabel(p))}</span><b style="display:block">${esc(p.brand)}</b></div><b>${rp(p.rate)}<small>/${t('jam')}</small></b></div>
+      <div style="flex:1"><span class="cat">${ic(catIcon(p))} ${esc(catLabel(p))}</span><b style="display:block">${esc(p.brand)}</b></div><b><small>${t('mulai')}</small> ${rp(p.rate_min)}<small>/${t('jam')}</small></b></div>
     <div class="card pad-lg"><form id="f"><input type="hidden" name="partner_id" value="${p.id}">
-      <div class="field"><label>${t('Jenis acara')}</label><select name="event_type">${EVENT_TYPES.map(x => `<option value="${x}">${t(x)}</option>`).join('')}</select></div>
+      <div class="field"><label>${t('Jenis acara')} <span class="req">*</span></label><select name="event_type" id="evtype" required><option value="">— ${t('Pilih jenis acara')} —</option>
+        ${TIERS().map(x => `<optgroup label="${t(x.label)} · ${rp(rateOf(p, x.key))}/${t('jam')}">${x.types.map(ty => `<option value="${ty}">${t(ty)}</option>`).join('')}</optgroup>`).join('')}</select>
+        <div class="hint">${t('Harga mengikuti tarif jenis acara: Reguler, Mini Event atau Event.')}</div></div>
+      <div id="tierbox" style="margin:-4px 0 14px">${rateTable(p)}</div>
       <div class="two"><div class="field"><label>${t('Tanggal acara')} <span class="req">*</span></label><input type="date" name="event_date" id="evd" min="${minDate}" value="${preDate >= minDate ? preDate : ''}" required></div>
         <div class="field"><label>${t('Jam mulai')} <span class="req">*</span></label><input type="time" name="event_time" id="evt" value="19:00" required></div></div>
       <div class="field"><label>${t('Durasi perform')}</label><select name="duration" id="dur">${Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}" ${i === 1 ? 'selected' : ''}>${i + 1} ${t('jam')}</option>`).join('')}</select></div>
@@ -434,7 +467,14 @@ async function vBook(id) {
       <div class="field"><label>${t('Catatan tambahan (opsional)')}</label><input name="notes" placeholder="${t('Kontak PIC di lokasi, kebutuhan teknis, dll.')}"></div>
       <div class="card soft" id="est" style="margin-bottom:16px"></div>
       <button class="btn block lg" id="sub">${ic('arrow-right')} ${t('Lanjut ke Pembayaran')}</button></form></div></div>`);
-  const calcTotal = () => { const pr = calcPrice(p.rate * +$('#dur').value, p.category); $('#est').innerHTML = `<div class="eyebrow" style="margin-bottom:10px">${t('Estimasi biaya')}</div>` + breakdown({ ...pr, amount: pr.subtotal }); };
+  const calcTotal = () => {
+    const tier = tierOfType($('#evtype').value), dur = +$('#dur').value;
+    $('#tierbox').innerHTML = rateTable(p, tier); icons();
+    if (!tier) { $('#est').innerHTML = `<div class="eyebrow" style="margin-bottom:6px">${t('Estimasi biaya')}</div><p class="muted" style="font-size:13px">${t('Pilih jenis acara untuk melihat harga.')}</p>`; return; }
+    const rh = rateOf(p, tier), pr = calcPrice(rh * dur, p.category);
+    $('#est').innerHTML = `<div class="eyebrow" style="margin-bottom:10px">${t('Estimasi biaya')}</div>` + breakdown({ ...pr, amount: pr.subtotal, rate_tier: tier, rate_hour: rh, duration: dur });
+  };
+  $('#evtype').onchange = calcTotal;
   let free = true, tm;
   const check = async () => {
     const d = $('#evd').value, tt = $('#evt').value, dur = $('#dur').value, box = $('#avail');
@@ -455,6 +495,7 @@ async function vBook(id) {
   $('details.disclosure').ontoggle = e => { if (e.target.open && !cal) cal = mountCalendar($('#bcal'), { load: m => api(`/talents/${p.id}/schedule?month=${m}`), start: $('#evd').value || null, onPick: d => { $('#evd').value = d; $('details.disclosure').open = false; check(); } }); };
   $('#f').onsubmit = e => {
     e.preventDefault(); if (!free) return toast(t('Jadwal bentrok, pilih tanggal/jam lain'), true);
+    if (!$('#evtype').value) return toast(t('Pilih jenis acara'), true);
     busy(e.submitter, async () => { const r = await api('/orders', { method: 'POST', body: formObj(e.target) }); go('#/pay/' + r.id); });
   };
 }
@@ -475,7 +516,7 @@ function bindCopy(root = document) {
   });
 }
 function transferBlock(amount, code, note) {
-  const C = META.company;
+  const C = META.company; WA_TEXT = t('Halo Admin ProTalent, saya ingin konfirmasi pembayaran pesanan {c}.', { c: code });
   return `${note ? `<div class="alert bad" style="margin-bottom:14px">${ic('x-circle')}<div><b>${t('Bukti transfer sebelumnya ditolak admin')}</b><br>${esc(note)}<br>${t('Silakan transfer ulang atau unggah bukti yang benar.')}</div></div>` : ''}
     <div class="bankcard">
       <div class="row between"><span class="bk-bank">${ic('landmark')} ${esc(C.bank)}</span><span class="bk-tag">${t('Rekening resmi')}</span></div>
@@ -494,7 +535,8 @@ function transferBlock(amount, code, note) {
       <div class="field"><label>${t('Foto / screenshot bukti transfer')} <span class="req">*</span></label><input type="file" name="proof" id="proof" accept="image/png,image/jpeg,image/webp" required>
         <div class="hint">${t('JPG/PNG/WEBP, maks 10 MB.')}</div><img id="proofPv" class="proof-pv" hidden alt=""></div>
       <button class="btn block lg">${ic('upload-cloud')} ${t('Kirim Bukti Transfer')}</button>
-      <p class="muted" style="font-size:12px;margin-top:10px;text-align:center">${t('Admin ProTalent memverifikasi pembayaran maks. 1×24 jam kerja. Jadwal talent terkunci setelah pembayaran diverifikasi.')}</p></form>`;
+      <p class="muted" style="font-size:12px;margin-top:10px;text-align:center">${t('Admin ProTalent memverifikasi pembayaran maks. 1×24 jam kerja. Jadwal talent terkunci setelah pembayaran diverifikasi.')}</p></form>
+    <div style="margin-top:12px">${waButton(t('Halo Admin ProTalent, saya sudah/akan transfer untuk pesanan {c} sebesar {a}.', { c: code, a: rp(amount) }), t('Konfirmasi via WhatsApp'), 'block outline')}</div>`;
 }
 function bindTransfer(oid, instId, after) {
   bindCopy();
@@ -525,7 +567,8 @@ async function vPay(id, instId) {
   if (o.pay_type === 'termin' && o.termin && !['ditolak', 'dibatalkan'].includes(o.termin.status)) return go('#/termin/' + id);
   if (o.status === 'menunggu_verifikasi') {
     app(`<div class="narrow"><div class="card pad-lg">${badge(o.status)}<h2 style="margin:12px 0 16px">${t('Menunggu Verifikasi Pembayaran')}</h2>${proofStatus(o)}<hr>${orderSummary(o)}
-      <a class="btn block" style="margin-top:18px" href="#/orders">${t('Lihat Pesanan Saya')}</a></div></div>`);
+      <a class="btn block" style="margin-top:18px" href="#/orders">${t('Lihat Pesanan Saya')}</a>
+      <div style="margin-top:10px">${waButton(t('Halo Admin ProTalent, saya sudah mengirim bukti transfer untuk pesanan {c}. Mohon dicek.', { c: o.code }), t('Tanya status via WhatsApp'), 'block outline')}</div></div></div>`);
     return bindGallery();
   }
   if (o.status !== 'menunggu_pembayaran') {
@@ -710,7 +753,7 @@ async function vAdmin(tab = 'bayar') {
   const talents = tab === 'talent' ? await api('/admin/talents') : [];
   const pendingTermin = D.termin.filter(a => ['menunggu_verifikasi', 'dihubungi'].includes(a.status)).length;
   const tabs = [['bayar', 'banknote', 'Verifikasi Pembayaran', S.pending_payments], ['talent', 'users', 'Kelola Talent'], ['termin', 'building-2', 'Pengajuan Termin', pendingTermin],
-    ['orders', 'receipt-text', 'Pesanan'], ['rekening', 'landmark', 'Rekening Perusahaan']];
+    ['orders', 'receipt-text', 'Pesanan'], ['rekening', 'landmark', 'Rekening & WhatsApp']];
   if (!tabs.find(x => x[0] === tab)) tab = 'bayar';
   let body = '';
   if (tab === 'bayar') body = adminPayments(D);
@@ -758,7 +801,7 @@ function adminTalents(list) {
       <a class="btn" href="#/admin/talent/new">${ic('user-plus')} ${t('Tambah Talent')}</a></div>
     ${list.length ? `<div class="card" style="padding:6px">${list.map(p => `<div class="trow" data-q="${esc((p.brand + ' ' + p.name + ' ' + p.category + ' ' + p.email).toLowerCase())}">
       <img class="avatar sm" src="${esc(p.photo)}" alt=""><div style="flex:1;min-width:0"><b>${esc(p.brand)}</b> ${p.featured ? `<span class="badge b-proc">${t('Unggulan')}</span>` : ''}${p.active ? '' : ` <span class="badge b-bad">${t('Nonaktif')}</span>`}
-        <div class="muted" style="font-size:12.5px">${esc(catLabel(p))} · ${rp(p.rate)}/${t('jam')} · ${t('{n} galeri', { n: p.media.length })} · ${t('{n} acara mendatang', { n: p.upcoming })}</div>
+        <div class="muted" style="font-size:12.5px">${esc(catLabel(p))} · ${TIERS().map(x => `${t(x.label)} ${rp(rateOf(p, x.key))}`).join(' / ')} · ${t('{n} galeri', { n: p.media.length })} · ${t('{n} acara mendatang', { n: p.upcoming })}</div>
         <div class="muted" style="font-size:12px">${ic('log-in')} ${esc(p.email)}</div></div>
       <div class="trow-act"><a class="btn sm" href="#/admin/talent/${p.id}">${ic('pencil')} ${t('Edit')}</a><a class="icon-btn sm" href="#/profil/${p.id}" title="${t('Lihat profil')}">${ic('eye')}</a>
         <button class="icon-btn sm ${p.active ? 'danger' : ''}" title="${p.active ? t('Nonaktifkan') : t('Aktifkan')}" onclick="toggleTalent(${p.id},${p.active ? 0 : 1})">${ic('power')}</button></div></div>`).join('')}</div>`
@@ -776,14 +819,16 @@ function adminRekening() {
         <div class="two"><div class="field"><label>${t('Bank')}</label><input name="bank" value="${esc(C.bank)}" required></div><div class="field"><label>${t('Cabang (opsional)')}</label><input name="bank_branch" value="${esc(C.bank_branch || '')}"></div></div>
         <div class="field"><label>${t('Nomor rekening')}</label><input name="account_no" inputmode="numeric" value="${esc(C.account_no)}" placeholder="${t('Contoh: 1234567890')}"></div>
         <div class="field"><label>${t('Atas nama')}</label><input name="account_name" value="${esc(C.account_name)}" required></div>
-        <button class="btn block">${ic('save')} ${t('Simpan Rekening')}</button></form></div>
+        <div class="field"><label>${t('Nomor WhatsApp admin')}</label><input name="whatsapp" type="tel" inputmode="tel" value="${C.whatsapp ? '0' + esc(C.whatsapp.replace(/^62/, '')) : ''}" placeholder="081234567890">
+          <div class="hint">${t('Dipakai tombol WhatsApp di seluruh aplikasi (customer & talent).')}</div></div>
+        <button class="btn block">${ic('save')} ${t('Simpan Pengaturan')}</button></form></div>
     <div class="card pad-lg"><div class="card-title">${ic('eye')}<h3>${t('Pratinjau untuk customer')}</h3></div><div class="bankcard">
       <div class="row between"><span class="bk-bank">${ic('landmark')} ${esc(C.bank)}</span><span class="bk-tag">${t('Rekening resmi')}</span></div>
       <div class="bk-label">${t('Nomor rekening')}</div><div class="bk-no">${C.account_no ? fmtAcc(C.account_no) : `<span class="bk-pending">${t('Akan diperbarui')}</span>`}</div>
       <div class="bk-label">${t('Atas nama')}</div><div class="bk-name">${esc(C.account_name)}</div></div></div></div>`;
 }
 function bindRekening() {
-  $('#rf').onsubmit = e => { e.preventDefault(); busy(e.submitter, async () => { META.company = await api('/admin/settings', { method: 'POST', body: formObj(e.target) }); toast(t('Rekening perusahaan disimpan')); render(); }); };
+  $('#rf').onsubmit = e => { e.preventDefault(); busy(e.submitter, async () => { META.company = await api('/admin/settings', { method: 'POST', body: formObj(e.target) }); toast(t('Pengaturan disimpan')); render(); }); };
 }
 function adminTermin(D) {
   const f = SS.getItem('pt_af') || 'proses';
@@ -823,7 +868,7 @@ async function vTalentDash(tab = 'ringkasan') {
   let body = '';
   if (tab === 'ringkasan') body = `<div class="grid-stats">${stat('Acara mendatang', 'calendar-clock', S.upcoming, 1)}${stat('Acara bulan ini', 'calendar', S.this_month)}${stat('Acara selesai', 'check-circle', S.done)}
       ${stat('Rating', 'star', (S.rating || '–') + ' ★ (' + S.review_count + ')')}${stat('Tanggal diblokir', 'calendar-x', S.blocked)}</div>
-    <div class="alert info section">${ic('info')}<div>${t('Profil, galeri, tarif dan pembayaran dikelola oleh admin ProTalent. Hubungi admin bila ada data yang perlu diubah.')}</div></div>
+    <div class="alert info section">${ic('info')}<div style="flex:1">${t('Profil, galeri, tarif dan pembayaran dikelola oleh admin ProTalent. Hubungi admin bila ada data yang perlu diubah.')}<div style="margin-top:10px">${waButton(t('Halo Admin ProTalent, saya {b} (talent). Saya ingin mengubah data profil saya.', { b: M.brand }), t('Hubungi Admin'), 'sm')}</div></div></div>
     <section class="section"><div class="sec-head"><h3>${t('Acara mendatang')}</h3><a href="#/talent/pesanan">${t('Semua pesanan')} ${ic('chevron-right')}</a></div>
       ${D.upcoming.length ? `<div class="list">${D.upcoming.slice(0, 5).map(o => orderCard(o, 'talent')).join('')}</div>` : empty(t('Belum ada acara mendatang.'), 'calendar')}</section>
     <section class="section"><div class="sec-head"><h3>${t('Ulasan terbaru')}</h3></div>
@@ -895,8 +940,10 @@ async function vTalentForm(id) {
           <div class="hint"><span>${t('Maksimal 50 kata · tampil sebagai headline profil')}</span><span id="svcc"></span></div></div>
         <div class="two"><div class="field"><label>${t('Nama penanggung jawab')} <span class="req">*</span></label><input name="name" required minlength="3" value="${v('name')}"></div>
           <div class="field"><label>${t('Kota')}</label><input name="city" value="${v('city', 'Yogyakarta')}"></div></div>
-        <div class="two"><div class="field"><label>${t('Tarif mulai (per jam)')} <span class="req">*</span></label><input name="rate" type="number" min="50000" step="1000" required value="${v('rate')}" placeholder="500000"></div>
-          <div class="field"><label>&nbsp;</label><label class="check"><input type="checkbox" name="featured" value="1" ${p && p.featured ? 'checked' : ''}> <span>${t('Tampilkan sebagai Talent Unggulan')}</span></label></div></div></div>
+        <div class="field"><label>${t('Tarif per jam')} <span class="req">*</span></label>
+          <div class="hint" style="margin:-2px 0 8px">${t('Harga yang dibayar customer mengikuti jenis acara yang dipilih.')}</div>
+          <div class="grid-3" style="gap:10px">${TIERS().map(x => { const k = x.key === 'reguler' ? 'rate' : 'rate_' + x.key, val = p ? rateOf(p, x.key) : ''; return `<div class="rate-in"><label>${ic(TIER_ICON[x.key])} ${t(x.label)}</label><input name="${k}" type="number" min="50000" step="1000" required value="${esc(val)}" placeholder="${x.key === 'reguler' ? '500000' : x.key === 'mini' ? '750000' : '1000000'}"><small>${t(x.desc)}</small></div>`; }).join('')}</div></div>
+        <label class="check"><input type="checkbox" name="featured" value="1" ${p && p.featured ? 'checked' : ''}> <span>${t('Tampilkan sebagai Talent Unggulan')}</span></label></div>
       <div class="form-section"><h4><span class="n">2</span>${t('Foto Profil & Sampul')}</h4>
         <div class="photo-up"><img class="avatar md" id="pv" src="${p ? esc(p.photo) : 'img/placeholder.svg'}" alt="" style="border-radius:50%">
           <div style="flex:1;min-width:200px"><label>${t('Foto profil')}</label><input type="file" name="photo" id="ph" accept="image/png,image/jpeg,image/webp,image/gif"><div class="hint">${t('Persegi, JPG/PNG/WEBP, maks 10 MB.')}</div></div></div>
@@ -1034,13 +1081,13 @@ const routes = [
 ];
 async function render() {
   const h = location.hash || '#/';
-  closeDrawer(); closeModal();
+  closeDrawer(); closeModal(); WA_TEXT = '';
   for (const [re, fn] of routes) {
     const m = h.match(re);
     if (m) {
       try { await fn(...m.slice(1).map(x => x && decodeURIComponent(x))); }
       catch (e) { app(`<div class="narrow">${empty(esc(e.message), 'alert-triangle')}<a class="btn block" style="margin-top:14px" href="${home()}">${t('Kembali')}</a></div>`); }
-      icons(); window.scrollTo(0, 0); return;
+      icons(); updateWaFab(); window.scrollTo(0, 0); return;
     }
   }
   go('#/');
@@ -1054,5 +1101,5 @@ async function installApp() { if (!deferredInstall) return; deferredInstall.prom
   try { META = await api('/meta'); } catch (e) { $('#app').innerHTML = `<div class="splash">${t('Data aplikasi gagal dimuat.')}</div>`; return; }
   if (LS.getItem('pt_token')) { try { ME = await api('/me'); } catch (e) { ME = null; } }
   render();
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => { });
 })();

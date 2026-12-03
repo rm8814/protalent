@@ -20,12 +20,16 @@
 
 window.PT_SERVER = (function () {
   const D = window.PT_DATA;
-  const { BOOKED, CATEGORIES, PPN_RATE, CUSTOMER_FEE, FEE_EXEMPT, TERMIN_MIN, TERMIN_PLANS, ERR_EN, MEDIA_LIMIT, PHOTO_MAX, VIDEO_MAX, TERMIN_FIELDS } = D;
+  const { RATE_TIERS, BOOKED, CATEGORIES, PPN_RATE, CUSTOMER_FEE, FEE_EXEMPT, TERMIN_MIN, TERMIN_PLANS, ERR_EN, MEDIA_LIMIT, PHOTO_MAX, VIDEO_MAX, TERMIN_FIELDS } = D;
   const PHONE_RE = /^(\+62|62|0)8\d{7,12}$/;
   const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
   const PLACEHOLDER = 'img/placeholder.svg';
   const TABLES = ['users', 'talents', 'tokens', 'orders', 'termin_apps', 'installments', 'media', 'schedules', 'reviews'];
-  const DB_VERSION = 2;
+  const DB_VERSION = 3;
+  /* tarif bertingkat: jenis acara → tarif Reguler / Mini Event / Event */
+  const tierOf = type => (RATE_TIERS.find(x => x.types.includes(type)) || {}).key || null;
+  const tierLabel = k => (RATE_TIERS.find(x => x.key === k) || {}).label || k;
+  const ratesOf = p => ({ reguler: p.rate, mini: p.rate_mini || p.rate, event: p.rate_event || p.rate_mini || p.rate });
   Object.assign(ERR_EN, { 'Jadwal bentrok: talent sudah terisi pada {when}. Silakan pilih tanggal/jam lain.': 'Schedule conflict: the talent is already booked on {when}. Please choose another date/time.', 'Akun talent ini sedang dinonaktifkan. Hubungi admin ProTalent.': 'This talent account is deactivated. Please contact the ProTalent admin.' });
 
   let DB = null, LANG = 'id', READY = null;
@@ -181,7 +185,7 @@ window.PT_SERVER = (function () {
     const rv = DB.reviews.filter(r => r.partner_id === u.id);
     const row = {
       id: u.id, name: u.name, city: u.city, category: p.category, brand: p.brand, services: p.services, photo: p.photo || PLACEHOLDER, cover: p.cover || '',
-      rate: p.rate, featured: !!p.featured, active: !!p.active, skills: lines(str(p.skills).replace(/,/g, '\n')),
+      rate: p.rate, rates: ratesOf(p), rate_min: Math.min(...Object.values(ratesOf(p))), featured: !!p.featured, active: !!p.active, skills: lines(str(p.skills).replace(/,/g, '\n')),
       rating: rv.length ? Math.round(rv.reduce((a, r) => a + r.rating, 0) / rv.length * 10) / 10 : 0,
       review_count: rv.length, jobs: DB.orders.filter(o => o.partner_id === u.id && o.status === 'selesai').length,
     };
@@ -287,7 +291,7 @@ window.PT_SERVER = (function () {
     R.push({ method, re, opts, fn });
   };
 
-  route('GET', '/meta', () => ({ categories: CATEGORIES, company: clone(settings()), photo_max: PHOTO_MAX, video_max: VIDEO_MAX, media_limit: MEDIA_LIMIT,
+  route('GET', '/meta', () => ({ categories: CATEGORIES, rate_tiers: RATE_TIERS, company: clone(settings()), photo_max: PHOTO_MAX, video_max: VIDEO_MAX, media_limit: MEDIA_LIMIT,
     ppn_rate: PPN_RATE, customer_fee: CUSTOMER_FEE, fee_exempt: FEE_EXEMPT, termin_min: TERMIN_MIN, termin_plans: TERMIN_PLANS }));
 
   /* --- akun --- */
@@ -323,8 +327,8 @@ window.PT_SERVER = (function () {
     if (cat && CATEGORIES.includes(cat)) res = res.filter(p => p.category === cat);
     if (s) res = res.filter(p => [p.brand, p.name, p.services, p.category, p.skills.join(' ')].some(v => like(v, s)));
     const sort = q.get('sort');
-    if (sort === 'price_asc') res.sort((a, b) => a.rate - b.rate);
-    else if (sort === 'price_desc') res.sort((a, b) => b.rate - a.rate);
+    if (sort === 'price_asc') res.sort((a, b) => a.rate_min - b.rate_min);
+    else if (sort === 'price_desc') res.sort((a, b) => b.rate_min - a.rate_min);
     else if (sort === 'new') res.sort((a, b) => b.id - a.id);
     else res.sort((a, b) => b.rating - a.rating || b.jobs - a.jobs);
     res.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
@@ -354,6 +358,8 @@ window.PT_SERVER = (function () {
   route('POST', '/orders', { auth: 'customer' }, ({ d, user }) => {
     const p = listed().find(x => x.user_id === intOr0(d.partner_id));
     if (!p) err('Talent tidak ditemukan');
+    const tier = tierOf(d.event_type);
+    if (!tier) err('Pilih jenis acara');
     const ev = parseDate(d.event_date);
     if (!ev) err('Tanggal acara wajib diisi');
     if (ymd(ev) < today()) err('Tanggal acara tidak boleh di masa lalu');
@@ -366,8 +372,8 @@ window.PT_SERVER = (function () {
     const st = toDT(ymd(ev), d.event_time); if (!st) err('Jam mulai wajib diisi');
     const c = findConflict(p.user_id, st, addH(st, dur));
     if (c) throw new HttpErr(conflictMsg(c), 409, null, true);
-    const pr = pricing(p.rate * dur, p.category);
-    const o = insert('orders', { code: newCode(), kind: 'jasa', customer_id: user.id, partner_id: p.user_id, event_type: d.event_type || 'Lainnya', event_date: ymd(ev),
+    const rateHour = ratesOf(p)[tier], pr = pricing(rateHour * dur, p.category);
+    const o = insert('orders', { code: newCode(), kind: 'jasa', customer_id: user.id, partner_id: p.user_id, event_type: d.event_type, rate_tier: tier, rate_hour: rateHour, event_date: ymd(ev),
       event_time: d.event_time, duration: dur, location: loc, perform_detail: detail, notes: trim(d.notes), amount: pr.subtotal, platform_fee: pr.platform_fee, ppn: pr.ppn,
       total: pr.total, status: 'menunggu_pembayaran', pay_type: 'penuh', pay_method: null, pay_channel: null, paid_at: null,
       proof: null, proof_sender: null, proof_bank: null, proof_at: null, pay_note: null, created_at: now(), updated_at: now() });
@@ -609,9 +615,8 @@ window.PT_SERVER = (function () {
     if (words(v.services) > 50) err('Jenis talent maksimal 50 kata (sekarang {n} kata)', 400, { n: words(v.services) });
     if (words(v.bio) < 10) err('Bio wajib diisi minimal 10 kata');
     if (words(v.bio) > 500) err('Bio maksimal 500 kata (sekarang {n} kata)', 400, { n: words(v.bio) });
-    const rs = str(d.rate).replace(/\./g, '').trim();
-    if (!/^\d+$/.test(rs)) err('Tarif harus berupa angka');
-    const rate = parseInt(rs, 10); if (rate < 50000) err('Tarif minimal Rp 50.000');
+    const rateIn = (k, lbl) => { const v = str(d[k]).replace(/\./g, '').trim(); if (!/^\d+$/.test(v)) err('Tarif harus berupa angka'); const n = parseInt(v, 10); if (n < 50000) err('Tarif {t} minimal Rp 50.000', 400, { t: lbl }); return n; };
+    const rate = rateIn('rate', 'Reguler'), rate_mini = rateIn('rate_mini', 'Mini Event'), rate_event = rateIn('rate_event', 'Event');
     if (!EMAIL_RE.test(v.email)) err('Format email tidak valid');
     if (v.phone && !PHONE_RE.test(v.phone)) err('Nomor telepon tidak valid (contoh: 081234567890)');
     const p = pid ? talentOf(pid) : null;
@@ -625,13 +630,13 @@ window.PT_SERVER = (function () {
       Object.assign(u, { name: v.name, email: v.email, phone: v.phone, city: v.city });
       if (v.password) { u.password = await hashPw(v.password); DB.tokens = DB.tokens.filter(t => t.user_id !== u.id); }
       const oldP = p.photo, oldC = p.cover;
-      Object.assign(p, { category: v.category, brand: v.brand, services: v.services, bio: v.bio, rate, skills: v.skills, experience: v.experience, education: v.education, featured,
+      Object.assign(p, { category: v.category, brand: v.brand, services: v.services, bio: v.bio, rate, rate_mini, rate_event, skills: v.skills, experience: v.experience, education: v.education, featured,
         photo: photo || p.photo, cover: truthy(d.remove_cover) ? '' : (cover || p.cover) });
       if (photo) await delFile(oldP); if (cover || truthy(d.remove_cover)) await delFile(oldC);
       return { id: u.id };
     }
     const u = insert('users', { role: 'talent', name: v.name, email: v.email, phone: v.phone, password: await hashPw(v.password), city: v.city, address: '', created_at: now() });
-    DB.talents.push({ user_id: u.id, category: v.category, brand: v.brand, services: v.services, bio: v.bio, rate, skills: v.skills, experience: v.experience, education: v.education,
+    DB.talents.push({ user_id: u.id, category: v.category, brand: v.brand, services: v.services, bio: v.bio, rate, rate_mini, rate_event, skills: v.skills, experience: v.experience, education: v.education,
       photo: photo || svgURI(avatarSvg(v.brand, v.category.split(' ')[0])), cover: cover || '', featured, active: 1, created_at: now() });
     return { id: u.id };
   }
@@ -661,7 +666,9 @@ window.PT_SERVER = (function () {
     await delFile(m.url); DB.media = DB.media.filter(x => x.id !== m.id); return { ok: true };
   });
   route('POST', '/admin/settings', { auth: 'admin' }, ({ d }) => {
-    const v = { company_name: trim(d.company_name) || 'PT SKALA ESTAT ASIA', bank: trim(d.bank), account_no: str(d.account_no).replace(/[\s-]/g, ''), account_name: trim(d.account_name), bank_branch: trim(d.bank_branch) };
+    let wa = str(d.whatsapp).replace(/[^\d+]/g, '');
+    if (wa) { if (!PHONE_RE.test(wa)) err('Nomor WhatsApp tidak valid (contoh: 081234567890)'); wa = wa.replace(/^\+/, '').replace(/^0/, '62'); }
+    const v = { company_name: trim(d.company_name) || 'PT. SKALA ESTAT', bank: trim(d.bank), account_no: str(d.account_no).replace(/[\s-]/g, ''), account_name: trim(d.account_name), bank_branch: trim(d.bank_branch), whatsapp: wa };
     if (v.bank.length < 2) err('Nama bank wajib diisi');
     if (v.account_no && !/^\d{6,20}$/.test(v.account_no)) err('Nomor rekening hanya boleh berisi angka');
     if (v.account_name.length < 3) err('Nama pemilik rekening wajib diisi');
@@ -683,23 +690,23 @@ window.PT_SERVER = (function () {
     const order = o => { const pr = pricing(o.amount, ''); return insert('orders', { kind: 'jasa', pay_type: 'penuh', notes: '', proof: null, proof_sender: null, proof_bank: null, proof_at: null, pay_note: null, platform_fee: pr.platform_fee, ppn: pr.ppn, total: pr.total, ...o }); };
     for (const s of D.SEED_TALENTS) {
       const u = user({ role: 'talent', name: s.name, email: s.email, phone: phone() }), uid = u.id;
-      DB.talents.push({ user_id: uid, category: s.category, brand: s.brand, services: s.services, bio: s.bio, rate: s.rate, skills: s.skills, experience: s.experience,
+      DB.talents.push({ user_id: uid, category: s.category, brand: s.brand, services: s.services, bio: s.bio, rate: s.rate, rate_mini: s.rate_mini, rate_event: s.rate_event, skills: s.skills, experience: s.experience,
         education: s.education, photo: svgURI(avatarSvg(s.brand, s.category.split(' ')[0])), cover: '', featured: s.featured ? 1 : 0, active: 1, created_at: now() });
       for (let k = 0, n = ri(2, 4); k < n; k++) {
-        const cust = pick(reviewers), dur = ri(2, 4), when = now(addD(new Date(), -ri(5, 90)));
-        const o = order({ code: newCode(), customer_id: cust, partner_id: uid, event_type: pick(['Wedding', 'Corporate / Gathering', 'Ulang Tahun']), event_date: when.slice(0, 10), event_time: '19:00',
-          duration: dur, location: 'Yogyakarta', perform_detail: 'Tampil sesuai paket standar.', amount: s.rate * dur, status: 'selesai', pay_method: 'transfer', pay_channel: 'BCA', paid_at: when, created_at: when, updated_at: when });
+        const cust = pick(reviewers), dur = ri(2, 4), when = now(addD(new Date(), -ri(5, 90))), et = pick(['Wedding', 'Corporate Event', 'Ulang Tahun']), tr_ = tierOf(et), rh = ratesOf(s)[tr_];
+        const o = order({ code: newCode(), customer_id: cust, partner_id: uid, event_type: et, rate_tier: tr_, rate_hour: rh, event_date: when.slice(0, 10), event_time: '19:00',
+          duration: dur, location: 'Yogyakarta', perform_detail: 'Tampil sesuai paket standar.', amount: rh * dur, status: 'selesai', pay_method: 'transfer', pay_channel: 'BCA', paid_at: when, created_at: when, updated_at: when });
         insert('reviews', { order_id: o.id, customer_id: cust, partner_id: uid, rating: pick([5, 5, 5, 4, 4]), comment: pick(comments), created_at: when });
       }
       if (s.email === 'dj@demo.id' || s.email === 'trio@demo.id')
         [[5, '00:00', '23:59', 'Job luar kota'], [9, '19:00', '23:00', 'Acara pribadi']].forEach(([dd, a, b, note], k) =>
           insert('schedules', { partner_id: uid, date: ymd(addD(td, dd + k)), start_time: a, end_time: b, all_day: a === '00:00' ? 1 : 0, note, created_at: now() }));
       if (s.email === 'dj@demo.id' || s.email === 'band@demo.id')
-        order({ code: newCode(), customer_id: 1, partner_id: uid, event_type: 'Wedding', event_date: ymd(addD(td, 14)), event_time: '18:30', duration: 3, location: 'Pendopo Agung Royal Ambarrukmo, Sleman',
-          perform_detail: 'Resepsi wedding 300 tamu. Mohon playlist campuran pop Indonesia & top 40.', notes: 'Dress code hitam.', amount: s.rate * 3, status: 'dibayar', pay_method: 'transfer', pay_channel: 'BCA',
+        order({ code: newCode(), customer_id: 1, partner_id: uid, event_type: 'Wedding', rate_tier: 'event', rate_hour: s.rate_event, event_date: ymd(addD(td, 14)), event_time: '18:30', duration: 3, location: 'Pendopo Agung Royal Ambarrukmo, Sleman',
+          perform_detail: 'Resepsi wedding 300 tamu. Mohon playlist campuran pop Indonesia & top 40.', notes: 'Dress code hitam.', amount: s.rate_event * 3, status: 'dibayar', pay_method: 'transfer', pay_channel: 'BCA',
           paid_at: now(), created_at: now(), updated_at: now() });
       if (s.email === 'trio@demo.id') {
-        const o = order({ code: newCode(), customer_id: 1, partner_id: uid, event_type: 'Lamaran / Engagement', event_date: ymd(addD(td, 21)), event_time: '16:00', duration: 2, location: 'Rumah keluarga, Jl. Palagan Km 8, Sleman',
+        const o = order({ code: newCode(), customer_id: 1, partner_id: uid, event_type: 'Lamaran / Engagement', rate_tier: 'reguler', rate_hour: s.rate, event_date: ymd(addD(td, 21)), event_time: '16:00', duration: 2, location: 'Rumah keluarga, Jl. Palagan Km 8, Sleman',
           perform_detail: 'Akustik untuk acara lamaran, 80 tamu, lagu pop romantis.', amount: s.rate * 2, status: 'menunggu_verifikasi', created_at: now(), updated_at: now() });
         Object.assign(o, { proof: svgURI(demoReceiptSvg('CUSTOMER DEMO', o.total, o.code)), proof_sender: 'Customer Demo', proof_bank: 'BCA', proof_at: now() });
       }
@@ -711,7 +718,11 @@ window.PT_SERVER = (function () {
   async function init() {
     idb = await openIDB();
     const stored = await kvGet('db');
-    if (stored && stored.version === DB_VERSION) DB = stored;
+    if (stored && stored.version === 2) {   // migrasi: tambah tarif Mini Event & Event, nomor WhatsApp
+      for (const p of stored.talents) { if (!p.rate_mini) p.rate_mini = Math.round(p.rate * 1.5 / 50000) * 50000; if (!p.rate_event) p.rate_event = Math.round(p.rate * 2 / 50000) * 50000; }
+      if (stored.settings && !('whatsapp' in stored.settings)) stored.settings.whatsapp = '';
+      stored.version = DB_VERSION; DB = stored; await save();
+    } else if (stored && stored.version === DB_VERSION) DB = stored;
     else { DB = emptyDB(); await seed(); await idbReq('files', 'readwrite', s => s.clear()); await save(); }
     await loadFiles();
   }
@@ -754,5 +765,5 @@ window.PT_SERVER = (function () {
     await idbReq('files', 'readwrite', s => s.clear());
     DB = emptyDB(); await seed(); await save();
   }
-  return { handle, reset, ready: () => READY };
+  return { handle, reset, tierOf, ready: () => READY };
 })();

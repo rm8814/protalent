@@ -548,3 +548,39 @@ main { padding-bottom: 124px }
 .av-row.off { opacity: .85 }
 .li-feat { background: rgba(15, 13, 10, .78); color: #FBE39A; border-color: rgba(251, 227, 154, .45); backdrop-filter: blur(6px) }
 @media (max-width: 600px) { .trow > div:nth-child(2) { flex: 1 1 calc(100% - 64px) } .trow-act { width: 100%; justify-content: flex-end } }
+
+/* ---------- tarif bertingkat ---------- */
+.rates { display: grid; gap: 8px; margin: 10px 0 }
+.rate-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface) }
+.rate-row.on { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent) inset }
+.rate-ico { width: 36px; height: 36px; flex: none; border-radius: 10px; display: grid; place-items: center; background: var(--surface-2); color: var(--accent-text) }
+.rate-row b { display: block; font-size: 14px; color: var(--text) }
+.rate-row small { display: block; font-size: 12px; color: var(--text-3) }
+.rate-val { font-weight: 700; font-size: 15px; white-space: nowrap; color: var(--text) }
+.rate-val small { display: inline; font-weight: 400 }
+.li-open { max-width: 640px }
+.li-open > b { display: block; margin-bottom: 2px }
+.li-open > span { display: block; font-size: 12.5px }
+.li-price small:first-child { font-size: 13px; font-weight: 400; color: var(--text-3) }
+.rate-in { display: grid; gap: 6px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2) }
+.rate-in label { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 13.5px; margin: 0 }
+.rate-in label svg.lucide { width: 16px; height: 16px; color: var(--accent-text) }
+.rate-in small { font-size: 11.5px; color: var(--text-3) }
+@media (max-width: 420px) { .rate-row { gap: 10px; padding: 9px 10px } .rate-ico { width: 32px; height: 32px } .rate-val { font-size: 14px } }
+
+/* ---------- WhatsApp admin ---------- */
+.btn.wa-btn { background: #1FAF54; color: #fff; border-color: #1FAF54; gap: 8px }
+.btn.wa-btn:hover { background: #179447; border-color: #179447 }
+.btn.wa-btn.outline { background: transparent; color: #1FAF54; border: 1px solid #1FAF54 }
+.btn.wa-btn.outline:hover { background: rgba(31, 175, 84, .1) }
+.btn.wa-btn svg { width: 20px; height: 20px; flex: none }
+.wa-fab { position: fixed; right: 16px; bottom: calc(90px + env(safe-area-inset-bottom)); z-index: 60; display: inline-flex; align-items: center; gap: 8px; height: 56px; min-width: 56px; padding: 0 15px;
+  border-radius: 999px; background: #1FAF54; color: #fff; box-shadow: 0 10px 28px rgba(0, 0, 0, .35); cursor: pointer; text-decoration: none; transition: transform .15s ease }
+.wa-fab:hover { transform: translateY(-2px); color: #fff }
+.wa-fab:focus-visible { outline: 3px solid #FBE39A; outline-offset: 3px }
+.wa-fab span { display: none; font-weight: 600; font-size: 14px }
+.wa-fab[hidden] { display: none }
+body:has(.sticky-cta) .wa-fab { bottom: calc(164px + env(safe-area-inset-bottom)) }
+@media (min-width: 960px) { .wa-fab { bottom: 24px; right: 24px } .wa-fab span { display: inline } body:has(.sticky-cta) .wa-fab { bottom: 24px } }
+@media (prefers-reduced-motion: reduce) { .wa-fab { transition: none } }
+@media (max-width: 959px) { .wa-fab { height: 50px; min-width: 50px; padding: 0 12px; right: 12px; box-shadow: 0 8px 20px rgba(0, 0, 0, .35) } .wa-fab svg { width: 24px; height: 24px } }

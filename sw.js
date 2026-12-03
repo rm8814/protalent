@@ -9,10 +9,11 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const u = new URL(e.request.url);
   if (u.protocol === 'blob:' || u.protocol === 'data:') return;
-  e.respondWith(caches.match(e.request).then(hit => hit || fetch(e.request).then(res => {
-    if (res.ok && (u.origin === location.origin || u.hostname.endsWith('gstatic.com') || u.hostname.endsWith('googleapis.com'))) {
-      const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy));
-    }
-    return res;
-  }).catch(() => e.request.mode === 'navigate' ? caches.match('./index.html') : undefined)));
+  const put = res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); } return res; };
+  if (u.origin === location.origin) {
+    /* file aplikasi: ambil versi terbaru dari jaringan, pakai cache hanya saat offline */
+    e.respondWith(fetch(e.request).then(put).catch(() => caches.match(e.request).then(hit => hit || (e.request.mode === 'navigate' ? caches.match('./index.html') : undefined))));
+  } else if (u.hostname.endsWith('gstatic.com') || u.hostname.endsWith('googleapis.com')) {
+    e.respondWith(caches.match(e.request).then(hit => hit || fetch(e.request).then(put)));
+  }
 });
