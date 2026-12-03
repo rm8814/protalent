@@ -661,7 +661,7 @@ window.PT_SERVER = (function () {
     await delFile(m.url); DB.media = DB.media.filter(x => x.id !== m.id); return { ok: true };
   });
   route('POST', '/admin/settings', { auth: 'admin' }, ({ d }) => {
-    const v = { company_name: trim(d.company_name) || 'PT. SKALA ESTAT', bank: trim(d.bank), account_no: str(d.account_no).replace(/[\s-]/g, ''), account_name: trim(d.account_name), bank_branch: trim(d.bank_branch) };
+    const v = { company_name: trim(d.company_name) || 'PT SKALA ESTAT ASIA', bank: trim(d.bank), account_no: str(d.account_no).replace(/[\s-]/g, ''), account_name: trim(d.account_name), bank_branch: trim(d.bank_branch) };
     if (v.bank.length < 2) err('Nama bank wajib diisi');
     if (v.account_no && !/^\d{6,20}$/.test(v.account_no)) err('Nomor rekening hanya boleh berisi angka');
     if (v.account_name.length < 3) err('Nama pemilik rekening wajib diisi');

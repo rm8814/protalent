@@ -42,7 +42,7 @@ const CAT_ICON = { 'DJ': 'headphones', 'MC': 'mic', 'Band': 'drum', 'Solois Akus
 const catName = c => t(c);
 const catLabel = p => catName(p.category);
 const catIcon = p => CAT_ICON[p.category] || 'star';
-const company = () => (META && META.company && META.company.company_name) || 'PT. SKALA ESTAT';
+const company = () => (META && META.company && META.company.company_name) || 'PT SKALA ESTAT ASIA';
 const STATUS = {
   menunggu_pembayaran: ['Menunggu Pembayaran', 'b-wait'], menunggu_verifikasi: ['Menunggu Verifikasi Pembayaran', 'b-paid'],
   dibayar: ['Terkonfirmasi', 'b-proc'], selesai: ['Selesai', 'b-done'], ditolak: ['Ditolak', 'b-bad'], dibatalkan: ['Dibatalkan', 'b-bad']
@@ -174,7 +174,7 @@ function app(html, { bare = false } = {}) {
   $('#app').innerHTML = (bare ? '' : topbar()) + `<main>${html}</main>` + (bare ? '' : bottomnav());
   topbarRefresh(); drawer(); icons();
 }
-function footer() { return `<footer class="foot">${logo(false)}<span>© ${new Date().getFullYear()} <b>${esc(company())}</b> · ProTalent Entertainment Marketplace · Powered by <b>Upscale</b></span></footer>`; }
+function footer() { return `<footer class="foot">${logo(false)}<span>© ${new Date().getFullYear()} <b>${esc(company())}</b> · ProTalent Entertainment Marketplace</span></footer>`; }
 function need(role) {
   if (!ME) { toast(t('Silakan masuk terlebih dahulu'), true); go('#/login'); return false; }
   if (role && ME.role !== role) { toast(role === 'customer' ? t('Fitur ini untuk akun Customer') : t('Halaman ini bukan untuk jenis akun Anda'), true); go(home()); return false; }

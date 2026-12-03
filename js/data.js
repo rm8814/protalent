@@ -184,7 +184,7 @@ window.PT_DATA = {
  "PHOTO_MAX": 10485760,
  "VIDEO_MAX": 52428800,
  "COMPANY": {
-  "company_name": "PT. SKALA ESTAT",
+  "company_name": "PT SKALA ESTAT ASIA",
   "bank": "BCA",
   "account_no": "",
   "account_name": "PT. SKALA ESTAT",

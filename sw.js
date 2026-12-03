@@ -1,5 +1,5 @@
 /* ProTalent Service Worker — cache app shell untuk mode offline */
-const CACHE = 'protalent-pwa-v2';
+const CACHE = 'protalent-pwa-v3';
 const ASSETS = ['./', './index.html', './css/style.css', './js/data.js', './js/server.js', './js/icons.js', './js/i18n.js', './js/app.js',
   './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/favicon-64.png', './icons/apple-touch-icon.png',
   './img/logo-mark.svg', './img/placeholder.svg', './img/product.svg'];
