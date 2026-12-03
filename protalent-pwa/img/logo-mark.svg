@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="30 20 500 545">
+  <defs>
+    <linearGradient id="ptBowl" x1="0.15" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#FBE39A"/><stop offset="0.45" stop-color="#E9BF5C"/><stop offset="1" stop-color="#D9A23A"/>
+    </linearGradient>
+    <linearGradient id="ptStem" x1="0.6" y1="0" x2="0.2" y2="1">
+      <stop offset="0" stop-color="#C99A3C"/><stop offset="0.55" stop-color="#A8792A"/><stop offset="1" stop-color="#8A5F17"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#ptStem)" d="M120 165 L226 117 L150 551 L45 551 Z"/>
+  <path fill="url(#ptBowl)" fill-rule="evenodd" d="M262 34 L398 34 C470 34 516 92 516 196 C516 300 462 372 384 372 L198 372 L212 290 L352 290 C392 290 413 254 413 200 C413 146 392 116 352 116 L248 116 Z"/>
+  <path fill="#FFF1C9" d="M325 158 C329 194 337 201 372 205 C337 209 329 216 325 252 C321 216 313 209 278 205 C313 201 321 194 325 158 Z"/>
+</svg>
