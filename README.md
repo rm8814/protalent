@@ -7,7 +7,7 @@ Versi **PWA HTML murni** dari ProTalent: tanpa Python/Flask, tanpa server backen
 ## Struktur
 
 ```
-protalent-pwa/
+protalent/
 ├── index.html              # halaman utama
 ├── manifest.webmanifest    # Web App Manifest (install ke layar utama)
 ├── sw.js                   # Service Worker (cache untuk offline)
@@ -24,7 +24,7 @@ protalent-pwa/
 
 ## Menjalankan di VS Code
 
-1. Buka folder `protalent-pwa` di VS Code (**File → Open Folder…**).
+1. Buka folder hasil clone repo ini di VS Code (**File → Open Folder…**).
 2. Pasang ekstensi **Live Server** (akan disarankan otomatis).
 3. Klik kanan `index.html` → **Open with Live Server**. Browser terbuka di `http://127.0.0.1:5500`.
 
