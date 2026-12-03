@@ -1,6 +1,6 @@
-# ProTalent — Entertainment Marketplace (PWA statis)
+# ProTalent — Entertainment Marketplace
 
-**Dikelola oleh PT. SKALA ESTAT.** Talent diinput admin, pembayaran hanya transfer bank ke rekening perusahaan, talent punya dashboard & kalender sendiri.
+Talent diinput admin, pembayaran hanya transfer bank ke rekening perusahaan, talent punya dashboard & kalender sendiri.
 
 Versi **PWA HTML murni** dari ProTalent: tanpa Python/Flask, tanpa server backend. Semua logika (login, pesanan, harga & PPN, termin, kontrak, panel admin, dashboard talent, verifikasi transfer) berjalan di browser lewat `js/server.js`. Datanya tersimpan di IndexedDB perangkat masing-masing, termasuk foto dan video unggahan.
 
